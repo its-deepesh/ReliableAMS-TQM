@@ -9,6 +9,8 @@ router.get('/students', attendanceController.getStudents);
 router.get('/attendance', attendanceController.getAttendance);
 router.post('/attendance', attendanceController.createAttendance);
 router.put('/attendance/:entryId', attendanceController.updateAttendanceEntry);
+router.post('/login', attendanceController.login);
+router.get('/attendance/student/:roll', attendanceController.getStudentAttendance);
 
 // Audit Trail route
 router.get('/audit-logs', attendanceController.getAuditLogs);

@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const path = require('path');
 const { sequelize } = require('./models');
 const attendanceRoutes = require('./routes/attendanceRoutes');
 
@@ -10,8 +11,17 @@ app.use(express.json());
 // Mount all API routes under /api
 app.use('/api', attendanceRoutes);
 
+// Serve Frontend static files
+const frontendPath = path.join(__dirname, '../Frontend');
+console.log('Serving Frontend from:', frontendPath);
+app.use(express.static(frontendPath));
+
+app.get('/', (req, res) => {
+    res.sendFile(path.join(frontendPath, 'index.html'));
+});
+
 // Sync models & start server
-const PORT = 3000;
+const PORT = 3001;
 sequelize.authenticate()
     .then(() => sequelize.sync())
     .then(() => {

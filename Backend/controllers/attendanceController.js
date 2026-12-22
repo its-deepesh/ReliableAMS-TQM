@@ -1,4 +1,5 @@
 const { sequelize, Student, AttendanceSession, AttendanceEntry, AuditLog } = require('../models');
+const User = require('../models/User');
 
 // GET /api/students - Fetch student roster
 exports.getStudents = async (req, res) => {
@@ -154,5 +155,49 @@ exports.getAuditLogs = async (req, res) => {
     } catch (err) {
         console.error('Error fetching audit logs:', err);
         res.status(500).json({ error: 'Database error while fetching audit logs.' });
+    }
+};
+
+exports.login = async (req, res) => {
+  try {
+    const { username, password } = req.body;
+    if (!username || !password) {
+      return res.status(400).json({ message: 'Username and password are required.' });
+    }
+
+    const user = await User.findOne({ where: { username } });
+    if (!user || user.password !== password) {
+      return res.status(401).json({ message: 'Invalid username or password.' });
+    }
+
+    return res.json({
+      id: user.id,
+      username: user.username,
+      role: user.role,
+      roll: user.roll,
+      fullName: user.full_name
+    });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ message: 'Server error during login.' });
+  }
+};
+
+exports.getStudentAttendance = async (req, res) => {
+    try {
+        const { roll } = req.params;
+        const records = await AttendanceEntry.findAll({
+            where: { student_roll: roll },
+            include: [{ model: AttendanceSession, as: 'session', attributes: ['subject', 'session_date'] }]
+        });
+
+        const total = records.length;
+        const present = records.filter(r => r.status === 'Present').length;
+        const percentage = total > 0 ? Math.round((present / total) * 100) : 0;
+
+        return res.json({ roll, total, present, absent: total - present, percentage, records });
+    } catch (err) {
+        console.error(err);
+        return res.status(500).json({ message: 'Could not load student attendance.' });
     }
 };

@@ -8,241 +8,325 @@
     <link rel="stylesheet" href="style.css">
     <script src="script.js" defer></script>
 </head>
+
 <body>
 
-    <!-- ================= STICKY NAVBAR ================= -->
-    <header class="navbar">
-        <a href="#top" class="brand">
-            <div class="brand-icon">R</div>
-            <div>
-                <h1>ReliableAMS</h1>
-                <span>TQM Attendance System</span>
+    <!-- ================= LOGIN SCREEN (SPLIT-SCREEN) ================= -->
+    <div id="loginScreen" class="split-auth">
+        <div class="split-left">
+            <div class="split-brand">
+                <div class="split-badge">R</div>
+                <div>
+                    <h1>ReliableAMS</h1>
+                    <span>TQM Attendance System</span>
+                </div>
             </div>
-        </a>
-
-        <nav class="nav-links" aria-label="Main navigation">
-            <a href="#mark-section">Mark Attendance</a>
-            <a href="#records-section">Records & History</a>
-            <a href="#summary-section">Attendance % Summary</a>
-            <a href="#audit-section">Audit Trail</a>
-            <a href="#status-section">System Status</a>
-        </nav>
-
-        <div class="nav-actions">
-            <span id="networkPill" class="status-pill status-online">● Online</span>
-            <button id="toggleOfflineBtn" class="btn btn-outline btn-sm">Simulate Offline</button>
-            <button id="syncQueueBtn" class="btn btn-warning btn-sm" style="display: none;">Sync Queue (0)</button>
+            <p class="split-tagline">
+                Engineered for accuracy, accountability, and uninterrupted attendance tracking.
+            </p>
+            <ul class="split-features">
+                <li>✓ Poka-Yoke Duplicate Guard</li>
+                <li>✓ Double-Submit Lock Protection</li>
+                <li>✓ Immutable Audit Trail</li>
+                <li>✓ Offline Queue & Sync Tolerance</li>
+            </ul>
         </div>
-    </header>
-
-    <main id="top" class="container">
-
-        <!-- ================= TQM RELIABILITY METRICS BAR ================= -->
-        <section class="metrics-bar" aria-label="TQM Reliability Metrics">
-            <div class="metric-card">
-                <div class="metric-label">Total Sessions Saved</div>
-                <div class="metric-value" id="metricSessions">0</div>
-                <div class="metric-sub">Verified & committed</div>
-            </div>
-            <div class="metric-card">
-                <div class="metric-label">Duplicates Blocked</div>
-                <div class="metric-value" id="metricDuplicates">0</div>
-                <div class="metric-sub">Poka-Yoke protection</div>
-            </div>
-            <div class="metric-card">
-                <div class="metric-label">Pending Offline Queue</div>
-                <div class="metric-value" id="metricQueue">0</div>
-                <div class="metric-sub">Stored in localStorage</div>
-            </div>
-            <div class="metric-card">
-                <div class="metric-label">Audited Edits</div>
-                <div class="metric-value" id="metricEdits">0</div>
-                <div class="metric-sub">Reason-verified logs</div>
-            </div>
-        </section>
-
-        <!-- ================= INLINE FEEDBACK BANNER ================= -->
-        <div id="feedbackBanner" class="banner" role="alert"></div>
-
-        <!-- ================= 1. MARK ATTENDANCE SECTION ================= -->
-        <section id="mark-section" class="section-card">
-            <div class="section-header">
-                <div>
-                    <h2>Mark Attendance</h2>
-                    <p>Protected by composite-key duplicate checking (Subject + Date) and double-submit locking.</p>
+    
+        <div class="split-right">
+            <h2>Welcome back</h2>
+            <p class="auth-hint">Sign in with your Faculty username or Student roll number.</p>
+    
+            <form id="loginForm">
+                <div class="auth-field">
+                    <label for="loginUsername">Username / Roll No.</label>
+                    <input id="loginUsername" type="text" placeholder="e.g. prof.sharma or 2410307001" required />
                 </div>
-                <button id="markAllPresentBtn" class="btn btn-outline btn-sm">Mark All Present</button>
-            </div>
-
-            <div class="form-grid">
-                <div class="form-group">
-                    <label for="subjectSelect">Subject</label>
-                    <select id="subjectSelect">
-                        <option value="Data Science">Data Science</option>
-                        <option value="Cyber Security">Cyber Security</option>
-                        <option value="Machine Learning">Machine Learning</option>
-                        <option value="Web Technologies">Web Technologies</option>
-                    </select>
+    
+                <div class="auth-field">
+                    <label for="loginPassword">Password</label>
+                    <input id="loginPassword" type="password" placeholder="Enter your password" required />
                 </div>
-                <div class="form-group">
-                    <label for="dateInput">Session Date</label>
-                    <input type="date" id="dateInput" />
-                </div>
-            </div>
-
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Roll No.</th>
-                            <th>Student Name</th>
-                            <th>Attendance Status</th>
-                        </tr>
-                    </thead>
-                    <tbody id="rosterBody"></tbody>
-                </table>
-            </div>
-
-            <div class="form-footer">
-                <button id="submitBtn" class="btn btn-primary">Submit Attendance</button>
-            </div>
-        </section>
-
-        <!-- ================= 2. RECORDS & HISTORY SECTION ================= -->
-        <section id="records-section" class="section-card">
-            <div class="section-header">
-                <div>
-                    <h2>Records & History</h2>
-                    <p>View saved sessions with live attendance percentages. Every manual edit requires a reason.</p>
-                </div>
-                <button id="exportCsvBtn" class="btn btn-outline btn-sm">Export to CSV</button>
-            </div>
-            <div id="recordsContainer">
-                <p class="empty-state">No attendance sessions saved yet. Submit one above to get started.</p>
-            </div>
-        </section>
-
-        <!-- ================= 3. ATTENDANCE % SUMMARY SECTION ================= -->
-        <section id="summary-section" class="section-card">
-            <div class="section-header">
-                <div>
-                    <h2>Attendance % Summary</h2>
-                    <p>Automatically calculates each student's attendance across all saved sessions and flags anyone
-                        below 75%.</p>
-                </div>
-            </div>
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Roll No.</th>
-                            <th>Student Name</th>
-                            <th>Total Sessions</th>
-                            <th>Present</th>
-                            <th>Absent</th>
-                            <th>Attendance %</th>
-                            <th>Eligibility Status</th>
-                        </tr>
-                    </thead>
-                    <tbody id="summaryBody">
-                        <tr>
-                            <td colspan="7" class="empty-state">Submit at least one session to view student attendance
-                                percentages.</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
-        <!-- ================= 4. AUDIT TRAIL SECTION ================= -->
-        <section id="audit-section" class="section-card">
-            <div class="section-header">
-                <div>
-                    <h2>Audit Trail</h2>
-                    <p>Immutable log of every manual attendance modification, including timestamp, status change, and
-                        verified reason.</p>
-                </div>
-            </div>
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Timestamp</th>
-                            <th>Session</th>
-                            <th>Student</th>
-                            <th>Change</th>
-                            <th>Reason</th>
-                        </tr>
-                    </thead>
-                    <tbody id="auditBody">
-                        <tr>
-                            <td colspan="5" class="empty-state">No audited edits recorded yet.</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
-        <!-- ================= 5. SYSTEM STATUS SECTION ================= -->
-        <section id="status-section" class="section-card">
-            <div class="section-header">
-                <div>
-                    <h2>System Status & Reliability Controls</h2>
-                    <p>Overview of active TQM safeguards keeping attendance data accurate and fault-tolerant.</p>
-                </div>
-            </div>
-            <div class="status-grid">
-                <div class="status-item">
-                    <h3>Poka-Yoke (Duplicate Guard)</h3>
-                    <p>Active. Blocks duplicate entries using a unique <code>subject|date</code> composite key check
-                        across saved and queued sessions.</p>
-                </div>
-                <div class="status-item">
-                    <h3>Double-Submit Lock</h3>
-                    <p>Active. Disables the submit button immediately on click until processing finishes to prevent
-                        accidental repeats.</p>
-                </div>
-                <div class="status-item">
-                    <h3>Offline Fault Tolerance</h3>
-                    <p id="statusOfflineText">Online. Submissions save directly to records; if offline, they queue
-                        safely in browser storage.</p>
-                </div>
-                <div class="status-item">
-                    <h3>Traceability (Audit Log)</h3>
-                    <p>Active. Every manual status change demands a non-empty reason and appends an immutable entry to
-                        the Audit Trail.</p>
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- ================= AUDITED EDIT MODAL ================= -->
-    <div id="editModal" class="modal-backdrop" aria-hidden="true">
-        <div class="modal" role="dialog" aria-labelledby="editModalTitle">
-            <h3 id="editModalTitle">Edit Attendance Record</h3>
-            <p id="editModalSub" class="modal-sub"></p>
-
-            <div class="form-group" style="margin-bottom: 12px;">
-                <label for="editStatusSelect">New Status</label>
-                <select id="editStatusSelect">
-                    <option value="Present">Present</option>
-                    <option value="Absent">Absent</option>
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label for="editReasonInput">Reason for Change (Required)</label>
-                <textarea id="editReasonInput" rows="3"
-                    placeholder="e.g., Medical note submitted to faculty"></textarea>
-                <p id="modalError" class="modal-error">Please enter a valid reason before saving.</p>
-            </div>
-
-            <div class="modal-actions">
-                <button id="cancelEditBtn" class="btn btn-outline">Cancel</button>
-                <button id="saveEditBtn" class="btn btn-primary">Save Audited Edit</button>
+    
+                <button type="submit" class="split-submit-btn">Sign In</button>
+                <p id="loginError" class="auth-error"></p>
+            </form>
+    
+            <div class="demo-creds">
+                <strong>Demo Accounts:</strong><br>
+                Faculty: <code>prof.sharma</code> / <code>faculty123</code><br>
+                Student: <code>2410307001</code> / <code>student123</code>
             </div>
         </div>
     </div>
+
+    <!-- ================= STUDENT DASHBOARD (READ-ONLY) ================= -->
+    <div id="studentDashboard" class="student-panel" style="display: none;">
+        <div class="student-header">
+            <div>
+                <h2 id="studentWelcome">Student Attendance</h2>
+                <p class="auth-hint">Read-only view (Poka-Yoke protected)</p>
+            </div>
+            <button id="studentLogoutBtn" class="logout-btn">Logout</button>
+        </div>
+
+        <div id="studentSummary" class="summary-bar"></div>
+
+        <table class="attendance-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Subject</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="studentRecordsBody"></tbody>
+        </table>
+    </div>
+
+    <!-- ================= EXISTING FACULTY DASHBOARD ================= -->
+    <div id="appContent" style="display: none;">
+
+        <!-- ================= STICKY NAVBAR ================= -->
+        <header class="navbar">
+            <a href="#top" class="brand">
+                <div class="brand-icon">R</div>
+                <div>
+                    <h1>ReliableAMS</h1>
+                    <span>TQM Attendance System</span>
+                </div>
+            </a>
+
+            <nav class="nav-links" aria-label="Main navigation">
+                <a href="#mark-section">Mark Attendance</a>
+                <a href="#records-section">Records & History</a>
+                <a href="#summary-section">Attendance % Summary</a>
+                <a href="#audit-section">Audit Trail</a>
+                <a href="#status-section">System Status</a>
+            </nav>
+
+            <div class="nav-actions">
+                <span id="networkPill" class="status-pill status-online">● Online</span>
+                <button id="toggleOfflineBtn" class="btn btn-outline btn-sm">Simulate Offline</button>
+                <button id="syncQueueBtn" class="btn btn-warning btn-sm" style="display: none;">Sync Queue (0)</button>
+                <button id="facultyLogoutBtn" class="logout-btn btn-sm">Logout</button>
+            </div>
+        </header>
+
+        <main id="top" class="container">
+
+            <!-- ================= TQM RELIABILITY METRICS BAR ================= -->
+            <section class="metrics-bar" aria-label="TQM Reliability Metrics">
+                <div class="metric-card">
+                    <div class="metric-label">Total Sessions Saved</div>
+                    <div class="metric-value" id="metricSessions">0</div>
+                    <div class="metric-sub">Verified & committed</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Duplicates Blocked</div>
+                    <div class="metric-value" id="metricDuplicates">0</div>
+                    <div class="metric-sub">Poka-Yoke protection</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Pending Offline Queue</div>
+                    <div class="metric-value" id="metricQueue">0</div>
+                    <div class="metric-sub">Stored in localStorage</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Audited Edits</div>
+                    <div class="metric-value" id="metricEdits">0</div>
+                    <div class="metric-sub">Reason-verified logs</div>
+                </div>
+            </section>
+
+            <!-- ================= INLINE FEEDBACK BANNER ================= -->
+            <div id="feedbackBanner" class="banner" role="alert"></div>
+
+            <!-- ================= 1. MARK ATTENDANCE SECTION ================= -->
+            <section id="mark-section" class="section-card">
+                <div class="section-header">
+                    <div>
+                        <h2>Mark Attendance</h2>
+                        <p>Protected by composite-key duplicate checking (Subject + Date) and double-submit locking.</p>
+                    </div>
+                    <button id="markAllPresentBtn" class="btn btn-outline btn-sm">Mark All Present</button>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="subjectSelect">Subject</label>
+                        <select id="subjectSelect">
+                            <option value="Data Science">Data Science</option>
+                            <option value="Cyber Security">Cyber Security</option>
+                            <option value="Machine Learning">Machine Learning</option>
+                            <option value="Web Technologies">Web Technologies</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="dateInput">Session Date</label>
+                        <input type="date" id="dateInput" />
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Roll No.</th>
+                                <th>Student Name</th>
+                                <th>Attendance Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rosterBody"></tbody>
+                    </table>
+                </div>
+
+                <div class="form-footer">
+                    <button id="submitBtn" class="btn btn-primary">Submit Attendance</button>
+                </div>
+            </section>
+
+            <!-- ================= 2. RECORDS & HISTORY SECTION ================= -->
+            <section id="records-section" class="section-card">
+                <div class="section-header">
+                    <div>
+                        <h2>Records & History</h2>
+                        <p>View saved sessions with live attendance percentages. Every manual edit requires a reason.
+                        </p>
+                    </div>
+                    <button id="exportCsvBtn" class="btn btn-outline btn-sm">Export to CSV</button>
+                </div>
+                <div id="recordsContainer">
+                    <p class="empty-state">No attendance sessions saved yet. Submit one above to get started.</p>
+                </div>
+            </section>
+
+            <!-- ================= 3. ATTENDANCE % SUMMARY SECTION ================= -->
+            <section id="summary-section" class="section-card">
+                <div class="section-header">
+                    <div>
+                        <h2>Attendance % Summary</h2>
+                        <p>Automatically calculates each student's attendance across all saved sessions and flags anyone
+                            below 75%.</p>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Roll No.</th>
+                                <th>Student Name</th>
+                                <th>Total Sessions</th>
+                                <th>Present</th>
+                                <th>Absent</th>
+                                <th>Attendance %</th>
+                                <th>Eligibility Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="summaryBody">
+                            <tr>
+                                <td colspan="7" class="empty-state">Submit at least one session to view student
+                                    attendance
+                                    percentages.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ================= 4. AUDIT TRAIL SECTION ================= -->
+            <section id="audit-section" class="section-card">
+                <div class="section-header">
+                    <div>
+                        <h2>Audit Trail</h2>
+                        <p>Immutable log of every manual attendance modification, including timestamp, status change,
+                            and
+                            verified reason.</p>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Session</th>
+                                <th>Student</th>
+                                <th>Change</th>
+                                <th>Reason</th>
+                            </tr>
+                        </thead>
+                        <tbody id="auditBody">
+                            <tr>
+                                <td colspan="5" class="empty-state">No audited edits recorded yet.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ================= 5. SYSTEM STATUS SECTION ================= -->
+            <section id="status-section" class="section-card">
+                <div class="section-header">
+                    <div>
+                        <h2>System Status & Reliability Controls</h2>
+                        <p>Overview of active TQM safeguards keeping attendance data accurate and fault-tolerant.</p>
+                    </div>
+                </div>
+                <div class="status-grid">
+                    <div class="status-item">
+                        <h3>Poka-Yoke (Duplicate Guard)</h3>
+                        <p>Active. Blocks duplicate entries using a unique <code>subject|date</code> composite key check
+                            across saved and queued sessions.</p>
+                    </div>
+                    <div class="status-item">
+                        <h3>Double-Submit Lock</h3>
+                        <p>Active. Disables the submit button immediately on click until processing finishes to prevent
+                            accidental repeats.</p>
+                    </div>
+                    <div class="status-item">
+                        <h3>Offline Fault Tolerance</h3>
+                        <p id="statusOfflineText">Online. Submissions save directly to records; if offline, they queue
+                            safely in browser storage.</p>
+                    </div>
+                    <div class="status-item">
+                        <h3>Traceability (Audit Log)</h3>
+                        <p>Active. Every manual status change demands a non-empty reason and appends an immutable entry
+                            to
+                            the Audit Trail.</p>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- ================= AUDITED EDIT MODAL ================= -->
+        <div id="editModal" class="modal-backdrop" aria-hidden="true">
+            <div class="modal" role="dialog" aria-labelledby="editModalTitle">
+                <h3 id="editModalTitle">Edit Attendance Record</h3>
+                <p id="editModalSub" class="modal-sub"></p>
+
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label for="editStatusSelect">New Status</label>
+                    <select id="editStatusSelect">
+                        <option value="Present">Present</option>
+                        <option value="Absent">Absent</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="editReasonInput">Reason for Change (Required)</label>
+                    <textarea id="editReasonInput" rows="3"
+                        placeholder="e.g., Medical note submitted to faculty"></textarea>
+                    <p id="modalError" class="modal-error">Please enter a valid reason before saving.</p>
+                </div>
+
+                <div class="modal-actions">
+                    <button id="cancelEditBtn" class="btn btn-outline">Cancel</button>
+                    <button id="saveEditBtn" class="btn btn-primary">Save Audited Edit</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
 </body>
+
 </html>

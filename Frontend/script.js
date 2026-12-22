@@ -1,4 +1,4 @@
-const API_BASE = 'http://localhost:3000/api';
+const API_BASE = 'http://localhost:3001/api';
 
 // 1. Live state (loaded from MySQL API; offline queue stored in localStorage)
 let STUDENTS = [];
@@ -20,6 +20,17 @@ const networkPill = document.getElementById('networkPill');
 const toggleOfflineBtn = document.getElementById('toggleOfflineBtn');
 const syncQueueBtn = document.getElementById('syncQueueBtn');
 const feedbackBanner = document.getElementById('feedbackBanner');
+
+// Auth DOM references
+const loginScreen = document.getElementById('loginScreen');
+const appContent = document.getElementById('appContent');
+const studentDashboard = document.getElementById('studentDashboard');
+const loginForm = document.getElementById('loginForm');
+const loginUsername = document.getElementById('loginUsername');
+const loginPassword = document.getElementById('loginPassword');
+const loginError = document.getElementById('loginError');
+const studentLogoutBtn = document.getElementById('studentLogoutBtn');
+const facultyLogoutBtn = document.getElementById('facultyLogoutBtn');
 
 // Default date picker to today
 dateInput.value = new Date().toISOString().split('T')[0];
@@ -457,5 +468,113 @@ document.getElementById('saveEditBtn').addEventListener('click', async () => {
     }
 });
 
-// Initial load from MySQL API
-loadFromServer();
+// ================= AUTHENTICATION (FACULTY & STUDENT) =================
+function getCurrentUser() {
+    return JSON.parse(localStorage.getItem('amsUser') || 'null');
+}
+
+function showViewForUser(user) {
+    if (!user) {
+        loginScreen.style.display = 'grid';
+        appContent.style.display = 'none';
+        studentDashboard.style.display = 'none';
+        return;
+    }
+
+    loginScreen.style.display = 'none';
+
+    if (user.role === 'faculty') {
+        appContent.style.display = 'block';
+        studentDashboard.style.display = 'none';
+        loadFromServer();
+    } else {
+        appContent.style.display = 'none';
+        studentDashboard.style.display = 'block';
+        loadStudentDashboard(user);
+    }
+}
+
+async function loadStudentDashboard(user) {
+    document.getElementById('studentWelcome').textContent =
+        `Welcome, ${user.fullName} (${user.roll})`;
+
+    const tbody = document.getElementById('studentRecordsBody');
+    const summary = document.getElementById('studentSummary');
+    summary.textContent = 'Loading attendance...';
+    tbody.innerHTML = '';
+
+    try {
+        const res = await fetch(`${API_BASE}/attendance/student/${user.roll}`);
+        const data = await res.json();
+
+        if (!res.ok) {
+            summary.textContent = data.message || 'Could not load attendance.';
+            return;
+        }
+
+        summary.innerHTML =
+            `<strong>Overall:</strong> ${data.percentage}% &nbsp;|&nbsp; ` +
+            `<strong>Present:</strong> ${data.present} &nbsp;|&nbsp; ` +
+            `<strong>Absent:</strong> ${data.absent} &nbsp;|&nbsp; ` +
+            `<strong>Total:</strong> ${data.total}`;
+
+        tbody.innerHTML = data.records.length
+            ? data.records.map(r => `
+                <tr>
+                    <td>${r.session ? r.session.session_date : '-'}</td>
+                    <td>${r.session ? r.session.subject : '-'}</td>
+                    <td>
+                        <span class="badge ${r.status === 'Present' ? 'badge-present' : 'badge-absent'}">
+                            ${r.status}
+                        </span>
+                    </td>
+                </tr>
+            `).join('')
+            : '<tr><td colspan="3" class="empty-state">No attendance records yet.</td></tr>';
+    } catch (err) {
+        console.error('Student dashboard error:', err);
+        summary.textContent = 'Cannot reach backend server. Make sure node server.js is running.';
+    }
+}
+
+function handleLogout() {
+    localStorage.removeItem('amsUser');
+    loginForm.reset();
+    loginError.textContent = '';
+    showViewForUser(null);
+}
+
+loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const username = loginUsername.value.trim();
+    const password = loginPassword.value.trim();
+    loginError.textContent = '';
+
+    try {
+        const res = await fetch(`${API_BASE}/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+            loginError.textContent = data.message || 'Invalid username or password.';
+            return;
+        }
+
+        localStorage.setItem('amsUser', JSON.stringify(data));
+        showViewForUser(data);
+    } catch (err) {
+        console.error('Login error:', err);
+        loginError.textContent = 'Cannot reach server. Is node server.js running?';
+    }
+});
+
+studentLogoutBtn.addEventListener('click', handleLogout);
+if (facultyLogoutBtn) {
+    facultyLogoutBtn.addEventListener('click', handleLogout);
+}
+
+// Initial check on page load: restore active session or show login screen
+showViewForUser(getCurrentUser());
