@@ -43,3 +43,68 @@ TQM Project/
     ├── controllers/            # Business logic & Poka-Yoke/audit handling
     └── routes/
         └── attendanceRoutes.js # REST API route definitions
+
+---
+
+## Database Schema (`reliable_ams`)
+
+The MySQL database consists of four tables:
+- `students` — Student roll numbers and names
+- `attendance_sessions` — Unique subject and date sessions
+- `attendance_entries` — Individual Present/Absent records per session
+- `audit_logs` — Permanent log of manual status edits with timestamps and reasons
+
+---
+
+## API Endpoints
+
+Base URL: `http://localhost:3000/api`
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/students` | Fetch the student roster |
+| `GET` | `/attendance` | Fetch all saved attendance sessions and entries |
+| `POST` | `/attendance` | Submit a new session (`201 Created`, or `409 Conflict` if duplicate) |
+| `PUT` | `/attendance/:entryId` | Edit an attendance entry with a required reason (logged to `audit_logs`) |
+| `GET` | `/audit-logs` | View the immutable audit trail of manual edits |
+
+---
+
+## Getting Started (Local Setup)
+
+### 1. Prerequisites
+- **Node.js** (LTS version)
+- **MySQL Server 8.x** & **MySQL Workbench**
+
+### 2. Database Setup
+1. Open **MySQL Workbench** and connect to your local instance.
+2. Run your `schema.sql` script to create the `reliable_ams` database, tables, and sample students.
+
+### 3. Backend Setup
+```bash
+cd Backend
+npm install
+```
+Update `Backend/config/database.js` with your local MySQL root password:
+```js
+const sequelize = new Sequelize('reliable_ams', 'root', 'YOUR_PASSWORD', {
+  host: 'localhost',
+  dialect: 'mysql',
+  logging: false
+});
+```
+Start the server:
+```bash
+node server.js
+```
+The API will run at `http://localhost:3000`.
+
+### 4. Frontend Setup
+Open `index.html` using **VS Code Live Server** (or directly in your browser) while the backend server is running.
+
+---
+
+## Author
+
+**Deepesh Singh**
+- GitHub: [@its-deepesh](https://github.com/its-deepesh)
