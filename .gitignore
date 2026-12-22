@@ -1,0 +1,10 @@
+# Dependencies
+node_modules/
+
+# Environment variables (if you add them later)
+.env
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
